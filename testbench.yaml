@@ -1,0 +1,5 @@
+env: []
+providers:
+  - Laravel\Tinker\TinkerServiceProvider
+  - Specsnl\Acme\AcmeServiceProvider
+dont-discover: []

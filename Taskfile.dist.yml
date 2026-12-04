@@ -1,0 +1,73 @@
+# https://taskfile.dev
+version: '3.50'
+
+# env:
+#   BUILDKIT_PROGRESS: plain
+
+silent: true
+
+includes:
+  composer: .taskfiles/Taskfile.composer.yml
+  md: .taskfiles/Taskfile.md.yml
+  cleanup: .taskfiles/Taskfile.cleanup.yml
+
+tasks:
+
+  dc:
+    internal: true
+    vars:
+      FIXUID:
+        sh: echo ${FIXUID:-$(id -u)}
+      FIXGID:
+        sh: echo ${FIXGID:-$(id -g)}
+    cmds:
+      - >-
+        FIXUID={{ .FIXUID }} FIXGID={{ .FIXGID }}
+        docker compose
+        {{ .SUB_CMD }} {{ .CLI_ARGS }}
+
+  dc:run:*:
+    interactive: true
+    vars:
+      SERVICE: '{{ index .MATCH 0 }}'
+    cmds:
+      - task: dc
+        vars:
+          SUB_CMD: 'run --rm {{ .SERVICE }} {{ .SUB_CMD }}'
+          CLI_ARGS: '{{ .CLI_ARGS }}'
+
+  pull:
+    desc: Pull the Docker images
+    cmds:
+      - task: dc
+        vars:
+          SUB_CMD: 'pull --include-deps --policy always'
+
+  down:
+    desc: Remove the containers, networks and volumes (including the Composer cache)
+    cmds:
+      - task: dc
+        vars:
+          SUB_CMD: 'down --volumes --remove-orphans'
+
+  shell:
+    desc: Open a bash shell in the php service
+    cmds:
+      - task: dc:run:php
+        vars:
+          SUB_CMD: bash
+
+  tinker:
+    desc: Start a Tinker shell in the Testbench application
+    cmds:
+      - task: dc:run:php
+        vars:
+          SUB_CMD: vendor/bin/testbench tinker
+
+  checkall:
+    desc: Run all checks
+    cmds:
+      - task: composer:script:checkall
+        vars:
+          CLI_ARGS: ''
+      - task: md:checkstyle

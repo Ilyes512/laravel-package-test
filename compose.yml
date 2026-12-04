@@ -1,0 +1,24 @@
+volumes:
+  cache:
+
+services:
+  php:
+    image: ghcr.io/specsnl/php85/builder:0.7.0
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    entrypoint: ["fixuid", "-q"]
+    command: ["bash"]
+    environment:
+      COREPACK_DEFAULT_TO_LATEST: 0
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+    volumes:
+      - ./:/var/www/
+      - cache:/cache
+      - ./php/050-xdebug.ini:/usr/local/etc/php/conf.d/050-xdebug.ini:ro
+
+  markdown-linter:
+    image: davidanson/markdownlint-cli2:v0.24.2
+    profiles: [markdown-lint]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    working_dir: /workdir
+    volumes:
+      - ./:/workdir

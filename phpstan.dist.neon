@@ -1,0 +1,25 @@
+includes:
+	- phpstan-baseline.neon
+
+parameters:
+	level: max
+	tmpDir: ./.phpstan.cache
+	noEnvCallsOutsideOfConfig: true
+	checkModelProperties: true
+	reportUnmatchedIgnoredErrors: true
+	paths:
+		- config
+		- src
+		- tests
+	stubFiles:
+		- stubs/BackedEnum.php.stub
+	exceptions:
+		uncheckedExceptionClasses:
+			- PHPUnit\Framework\AssertionFailedError
+	ignoreErrors:
+		-
+			identifier: staticMethod.dynamicCall
+			reportUnmatched: false
+			messages:
+				- '#Dynamic call to static method PHPUnit\\Framework\\Assert::#'
+				- '#Dynamic call to static method Illuminate\\Testing\\TestResponse#'
